@@ -10,3 +10,5 @@ __pycache__/
 # Editors and OS
 .vscode/
 .DS_Store
+
+scratch/
