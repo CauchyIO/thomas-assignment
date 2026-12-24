@@ -43,8 +43,8 @@ def download_docs(commit: str) -> list[tuple[str, str]]:
         for file in archive:
             # Every path in the archive starts with a folder for the repository.
             path = file.name.partition("/")[2]
-            if path.startswith(DOCS_DIR) and path.endswith(".mdx"):
-                pages.append((path, archive.extractfile(file).read().decode()))
+            if path.startswith(DOCS_DIR) and path.endswith(".mdx") and (page := archive.extractfile(file)):
+                pages.append((path, page.read().decode()))
     if not pages:
         # Without this check, an empty download would delete every page.
         raise ValueError(f"No docs pages in {DOCS_DIR} at commit {commit}")

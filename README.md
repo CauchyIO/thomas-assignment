@@ -77,6 +77,18 @@ databricks bundle run ingest --profile docs-gap
 
 The result is a `pages` table with 237 docs pages, a `chunks` table, and an `issues` table with 100 issues. To load a newer version of the docs, change `docs_commit` in `databricks.yml`, then deploy and run again.
 
+## Check the code
+
+You need [uv](https://docs.astral.sh/uv/). These commands run on your laptop, without a workspace:
+
+```bash
+uv sync
+uv run ruff check .
+uv run ruff format --check .
+uv run ty check
+uv run pydoclint src
+```
+
 ## Status
 
 The [issues](https://github.com/CauchyIO/thomas-assignment/issues) show the plan and the progress. Images in the docs are not loaded, only the text.
