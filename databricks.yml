@@ -15,8 +15,11 @@ variables:
   docs_commit:
     description: Commit of mlflow/mlflow to load the docs from.
     default: 595dc50866264ab483a2a6a054fc90eb64655cd0
+  llm_model:
+    description: Model that answers the questions, in the app and in the evaluate job.
+    default: system.ai.gpt-oss-120b
   judge_model:
-    description: Model that judges the answers in the evaluate job. Must not be the model that answers.
+    description: Model that judges the answers in the evaluate job. Must not be the same as llm_model.
     default: system.ai.qwen35-122b-a10b
 
 # The wheel of this project, which the evaluate job installs (resources/evaluate.yml).

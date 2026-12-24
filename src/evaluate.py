@@ -29,15 +29,14 @@ from mlflow.genai.scorers import (
 )
 from pyspark.sql import functions as F
 
-from docs_gap.agent import agent
-
 catalog = dbutils.widgets.get("catalog")
 schema = dbutils.widgets.get("schema")
 num_questions = int(dbutils.widgets.get("num_questions"))
 # Not the model that answers: a model that judges itself prefers its own answers.
 judge = f"databricks:/{dbutils.widgets.get('judge_model')}"
 
-# The agent reads this when it searches.
+# The agent reads these two, so they must be set before its import below.
+os.environ["LLM_MODEL"] = dbutils.widgets.get("llm_model")
 os.environ["VECTOR_SEARCH_INDEX"] = f"{catalog}.{schema}.chunks_index"
 # The experiment of the chat, so the scores are next to its traces.
 mlflow.set_experiment(experiment_id=dbutils.widgets.get("experiment_id"))
@@ -65,6 +64,8 @@ if not spark.catalog.tableExists(questions_table):
 dataset = get_dataset(name=questions_table)
 
 # COMMAND ----------
+
+from docs_gap.agent import agent  # noqa: E402
 
 
 def answer(messages: list[dict]) -> str:

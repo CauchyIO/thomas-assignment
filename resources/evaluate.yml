@@ -12,6 +12,7 @@ resources:
               catalog: ${var.catalog}
               schema: ${resources.schemas.rag.name}
               experiment_id: ${resources.experiments.traces.id}
+              llm_model: ${var.llm_model}
               judge_model: ${var.judge_model}
               num_questions: "10"
       environments:
