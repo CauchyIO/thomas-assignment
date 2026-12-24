@@ -76,7 +76,8 @@ def answer(messages: list[dict]) -> str:
 def source_page_found(expectations: dict, trace: Trace) -> bool | None:
     """Check in code, without a judge, that search_docs found the page the question was written from."""
     expected = {page["doc_uri"] for page in (expectations or {}).get("expected_retrieved_context") or []}
-    found = {hit["link"] for span in trace.search_spans(span_type=SpanType.RETRIEVER) for hit in span.outputs or []}
+    searches = trace.search_spans(span_type=SpanType.RETRIEVER)  # ty: ignore[invalid-argument-type]
+    found = {hit["link"] for search in searches for hit in search.outputs or []}
     return bool(expected & found) if expected else None
 
 
