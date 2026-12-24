@@ -5,8 +5,8 @@ resources:
 
   apps:
     chat:
-      name: confluence-rag
-      description: "Ask the wiki: a LangGraph agent with one search tool, behind Databricks' chat UI."
+      name: docs-gap
+      description: "Ask the MLflow docs: a LangGraph agent with one search tool, behind Databricks' chat UI."
       source_code_path: ../
       # Anyone in the organization can use the app.
       permissions:

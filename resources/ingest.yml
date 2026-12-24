@@ -5,7 +5,7 @@ resources:
       name: ${var.schema}
       comment: Source tables and everything derived from them.
       # The app reads the index as its own service principal. SELECT on the schema
-      # covers the index; USE CATALOG only the catalog's owner can grant (see README).
+      # covers the index; USE CATALOG only the catalog's owner can grant.
       grants:
         - principal: ${resources.apps.chat.service_principal_client_id}
           privileges: [USE_SCHEMA, SELECT]

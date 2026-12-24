@@ -11,7 +11,7 @@ import signal
 import subprocess
 from pathlib import Path
 
-from confluence_rag.agent import server
+from docs_gap.agent import server
 
 UI_DIR = Path("app-templates/e2e-chatbot-app-next")
 UI_REPO = "https://github.com/databricks/app-templates.git"
@@ -39,4 +39,4 @@ def main() -> None:
     """Entry point for `uv run start-app`: start the UI, then serve the agent."""
     setup_ui()
     start_ui()
-    server.run(app_import_string="confluence_rag.agent:server.app")
+    server.run(app_import_string="docs_gap.agent:server.app")
