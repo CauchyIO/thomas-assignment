@@ -44,23 +44,28 @@ builtins = ["dbutils", "spark"]
 
 [tool.ruff.lint]
 select = [
-    "E", "W", "F",  # pycodestyle and Pyflakes
-    "I",  # import order
-    "B",  # likely bugs
-    "UP",  # old Python syntax
+    "B",    # likely bugs
+    "D",    # docstrings
+    "E",    # style errors
+    "F",    # undefined and unused names
+    "I",    # import order
     "SIM",  # code that can be simpler
-    "D",  # docstrings
+    "UP",   # old Python syntax
+    "W",    # style warnings
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"src/*.py" = ["D100"]  # A notebook starts with a Markdown cell, not a docstring.
-"tests/*" = ["D"]  # The name of a test says what it checks.
+"__builtins__.pyi" = ["F403"]  # It passes on every name that Databricks defines.
+"src/*.py" = ["D100"]          # A notebook starts with a Markdown cell, not a docstring.
+"tests/*" = ["D"]              # The name of a test says what it checks.
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
-[tool.ty.src]
-include = ["src", "tests"]
+# The local pyspark is older than the pipeline runtime and has no pipelines module.
+[[tool.ty.overrides]]
+include = ["src/ingest_*.py"]
+rules = { missing-module-member = "ignore" }
 
 [tool.pydoclint]
 style = "google"

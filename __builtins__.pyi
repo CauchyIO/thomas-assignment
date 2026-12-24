@@ -1,3 +1,2 @@
-# Names that Databricks defines in every notebook, so that ty knows their types.
-from databricks.sdk.runtime import dbutils as dbutils
-from databricks.sdk.runtime import spark as spark
+# Tells ty about spark and dbutils, which Databricks defines in every notebook.
+from databricks.sdk.runtime import *
