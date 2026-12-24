@@ -64,7 +64,7 @@ A label is a signal, not proof: a person still reads the issue before changing t
 
 ## Run it
 
-You need the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/install) and a workspace. Databricks Free Edition is enough.
+You need the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/install), [uv](https://docs.astral.sh/uv/), and a workspace. Databricks Free Edition is enough.
 
 1. In `databricks.yml`, set `host` to your workspace and `catalog` to a catalog that exists there.
 2. Log in, deploy, and load the docs:
