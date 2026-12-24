@@ -8,13 +8,7 @@ resources:
     refresh:
       name: ${bundle.name}-refresh
       tasks:
-        - task_key: ingest
-          pipeline_task:
-            pipeline_id: ${resources.pipelines.ingest.id}
-
         - task_key: documents
-          depends_on:
-            - task_key: ingest
           pipeline_task:
             pipeline_id: ${resources.pipelines.documents.id}
 

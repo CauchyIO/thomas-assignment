@@ -10,11 +10,8 @@ variables:
     description: Unity Catalog catalog that holds everything this bundle creates.
     default: main
   schema:
-    description: Schema for the raw Confluence tables and everything derived from them.
+    description: Schema for the source tables and everything derived from them.
     default: confluence_rag
-  confluence_connection:
-    description: Name of the Unity Catalog connection of type Confluence (created once in Catalog Explorer).
-    default: confluence
 
 targets:
   dev:
