@@ -8,7 +8,9 @@
 # COMMAND ----------
 
 import requests
-from pyspark import pipelines as dp
+
+# The local pyspark is older than the runtime of the pipeline and has no pipelines module.
+from pyspark import pipelines as dp  # ty: ignore[missing-module-member]
 from pyspark.sql import DataFrame
 
 SCHEMA = "number int, title string, url string, body string, labels array<string>, created_at string"

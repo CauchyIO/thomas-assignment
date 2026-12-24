@@ -14,6 +14,14 @@ dependencies = [
 [project.scripts]
 start-app = "docs_gap.app:main"
 
+[dependency-groups]
+dev = [
+    "pydoclint>=0.12.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+]
+
 [build-system]
 requires = ["uv_build>=0.10,<0.11"]
 build-backend = "uv_build"
@@ -28,3 +36,39 @@ constraint-dependencies = [
 
 [tool.uv.build-backend]
 module-name = "docs_gap"
+
+[tool.ruff]
+line-length = 120
+# Databricks defines these names in every notebook.
+builtins = ["dbutils", "spark"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",  # pycodestyle and Pyflakes
+    "I",  # import order
+    "B",  # likely bugs
+    "UP",  # old Python syntax
+    "SIM",  # code that can be simpler
+    "D",  # docstrings
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/*.py" = ["D100"]  # A notebook starts with a Markdown cell, not a docstring.
+"tests/*" = ["D"]  # The name of a test says what it checks.
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ty.src]
+include = ["src", "tests"]
+
+[tool.pydoclint]
+style = "google"
+# The types are in the signature, so the docstring does not repeat them.
+arg-type-hints-in-docstring = false
+check-return-types = false
+check-yield-types = false
+skip-checking-short-docstrings = true  # A one-line docstring needs no argument section.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
