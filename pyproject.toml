@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-start-app = "docs_gap.app:main"
+chat = "docs_gap.chat:main"
 
 [build-system]
 requires = ["uv_build>=0.10,<0.11"]

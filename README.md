@@ -33,7 +33,7 @@ flowchart TD
 
     D -->|serverless pipeline| P
     P -->|ai_prep_search| K
-    K -.-> X
+    K --> X
     I -->|GitHub search API| T
     X -.-> C
     T -.-> C
@@ -41,10 +41,10 @@ flowchart TD
     V -.-> G
     G -.-> R
     G -.-> A
-    X -.-> A
+    X --> A
 
     classDef planned stroke-dasharray: 5 5
-    class X,C,V,G,R,A planned
+    class C,V,G,R planned
 ```
 
 Solid boxes and lines work today. Dashed ones are planned.
@@ -76,6 +76,31 @@ databricks bundle run ingest --profile docs-gap
 ```
 
 The result is a `pages` table with 237 docs pages, a `chunks` table, and an `issues` table with 100 issues. To load a newer version of the docs, change `docs_commit` in `databricks.yml`, then deploy and run again.
+
+## Chat with the docs
+
+You need [uv](https://docs.astral.sh/uv/). First build the search index. On the first run, this can take 30 minutes:
+
+```bash
+databricks bundle run refresh --profile docs-gap
+```
+
+Then make a file with the name `.env`. `databricks bundle summary` shows the schema name and the experiment ID:
+
+```bash
+DATABRICKS_CONFIG_PROFILE=docs-gap
+VECTOR_SEARCH_INDEX=<catalog>.<schema>.chunks_index
+MLFLOW_TRACKING_URI=databricks
+MLFLOW_EXPERIMENT_ID=<experiment-id>
+```
+
+Start the chat, and enter an empty line to stop:
+
+```bash
+uv run --env-file .env chat
+```
+
+Each answer ends with links to the docs pages. If the docs do not have the answer, the chat says so. The experiment in Databricks shows the searches behind each answer.
 
 ## Status
 
