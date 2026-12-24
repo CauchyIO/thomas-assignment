@@ -1,4 +1,15 @@
 resources:
+  # The Postgres database where the chat page keeps its conversations and votes.
+  postgres_projects:
+    history:
+      project_id: docs-gap
+      display_name: docs-gap
+      # Small, and it stops after 5 minutes without use. The next message starts it again.
+      default_endpoint_settings:
+        autoscaling_limit_min_cu: 1
+        autoscaling_limit_max_cu: 1
+        suspend_timeout_duration: 300s
+
   experiments:
     traces:
       name: /Users/${workspace.current_user.userName}/${bundle.name}
@@ -17,6 +28,7 @@ resources:
         env:
           - name: MLFLOW_TRACKING_URI
             value: databricks
+          # The chat page shows the thumbs up and down when this is set.
           - name: MLFLOW_EXPERIMENT_ID
             value_from: experiment
           - name: LLM_MODEL
@@ -24,6 +36,13 @@ resources:
           - name: VECTOR_SEARCH_INDEX
             value: ${var.catalog}.${resources.schemas.rag.name}.chunks_index
       resources:
+        # Sets the PG* variables. The chat page saves conversations when it finds them.
+        # Lakebase makes the branch and the database together with the project.
+        - name: postgres
+          postgres:
+            branch: ${resources.postgres_projects.history.id}/branches/production
+            database: ${resources.postgres_projects.history.id}/branches/production/databases/databricks-postgres
+            permission: CAN_CONNECT_AND_CREATE
         - name: experiment
           experiment:
             experiment_id: ${resources.experiments.traces.id}

@@ -43,13 +43,13 @@ flowchart TD
     G -.-> R
     G -.-> A
     X --> A
-    A <-.-> H
+    A <--> H
 
     classDef planned stroke-dasharray: 5 5
-    class R,H planned
+    class R planned
 ```
 
-Solid boxes and lines are built. Dashed ones are planned, or not merged yet: Lakebase is in [pull request #27](https://github.com/CauchyIO/thomas-assignment/pull/27). The compare step is built, but it does not have a successful run yet, so the `issue_gaps` table does not exist yet.
+Solid boxes and lines are built. Dashed ones are planned. The compare step is built, but it does not have a successful run yet, so the `issue_gaps` table does not exist yet.
 
 1. **Load:** a pipeline downloads the MLflow GenAI docs from GitHub and splits them into chunks for search. It also loads the 100 newest open issues about bugs or docs. If GitHub limits or fails the request for the issues, the pipeline waits and tries again, up to four times.
 2. **Compare:** for each issue, a job finds the five most relevant docs chunks and asks a model for a label, with an exact quote as evidence. Code then checks that the page and the quote come from those chunks. If they do not, the label becomes `unsure`. If the docs miss information, there is nothing to quote, so the quote can be empty. The results go to the `issue_gaps` table.
@@ -124,11 +124,9 @@ databricks bundle run chat --profile docs-gap
 
 At the first start, the app downloads the chat page from GitHub and npm, so the workspace must allow both. On Free Edition, an app stops after 24 hours. Run the command again to start it.
 
-Each answer ends with links to the docs pages. If the docs do not have the answer, the chat says so. The experiment in Databricks shows the searches behind each answer.
+Each answer ends with links to the docs pages. If the docs do not have the answer, the chat says so. The experiment in Databricks shows the question and the answer. It shows the searches behind an answer only for the `evaluate` job and for runs on a laptop: the app on Free Edition cannot upload that part.
 
-### Conversations and votes (not merged yet)
-
-This part is in [pull request #27](https://github.com/CauchyIO/thomas-assignment/pull/27). It was tested on a laptop with a local Postgres database, but not yet with Lakebase.
+### Conversations and votes
 
 **Conversations:** the chat page saves conversations in Lakebase, the Postgres database of Databricks, so they are still there after a restart. In the chat, users see only their own conversations. The owner of the Lakebase project can read all of them.
 
