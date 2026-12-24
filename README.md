@@ -59,7 +59,7 @@ These are examples, not mandatory checkboxes.
 1. All code and configuration
 1. README
 1. Sample outputs from your chosen workflow
-1. Commit history showing progress during the 2-hour window
+1. Claude/ copilot session logs
 
 ## Evaluation Criteria
 
@@ -71,7 +71,7 @@ These are examples, not mandatory checkboxes.
 
 ## Ground Rules
 
-- AI-assisted coding is allowed
+- AI-assisted coding is allowed and expected
 - Local-only setup is fully acceptable
 - If incomplete, document what works, what is missing, and what you would do next
 
