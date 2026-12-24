@@ -34,7 +34,7 @@ flowchart TD
     D -->|serverless pipeline| P
     P -->|ai_prep_search| K
     K -.-> X
-    I -.->|API with retries| T
+    I -->|GitHub search API| T
     X -.-> C
     T -.-> C
     C -.-> V
@@ -44,12 +44,12 @@ flowchart TD
     X -.-> A
 
     classDef planned stroke-dasharray: 5 5
-    class X,T,C,V,G,R,A planned
+    class X,C,V,G,R,A planned
 ```
 
 Solid boxes and lines work today. Dashed ones are planned.
 
-1. **Load:** a pipeline downloads the MLflow GenAI docs from GitHub and splits them into chunks for search. A second step loads the open issues.
+1. **Load:** a pipeline downloads the MLflow GenAI docs from GitHub and splits them into chunks for search. It also loads the 100 newest open issues about bugs or docs.
 2. **Compare:** for each issue, find the most relevant docs pages and ask a model for a label, with an exact quote as evidence. Code then checks that the quote is really on the page.
 3. **Report:** list the pages with the most gaps, with links to the issues and the docs. A chat agent answers questions about the same results.
 
@@ -75,7 +75,7 @@ databricks bundle deploy --profile docs-gap
 databricks bundle run ingest --profile docs-gap
 ```
 
-The result is a `pages` table with 237 docs pages and a `chunks` table. To load a newer version of the docs, change `docs_commit` in `databricks.yml`, then deploy and run again.
+The result is a `pages` table with 237 docs pages, a `chunks` table, and an `issues` table with 100 issues. To load a newer version of the docs, change `docs_commit` in `databricks.yml`, then deploy and run again.
 
 ## Status
 
