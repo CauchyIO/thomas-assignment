@@ -12,6 +12,9 @@ variables:
   schema:
     description: Schema for the source tables and everything derived from them.
     default: confluence_rag
+  docs_commit:
+    description: Commit of mlflow/mlflow to load the docs from.
+    default: 595dc50866264ab483a2a6a054fc90eb64655cd0
 
 targets:
   dev:

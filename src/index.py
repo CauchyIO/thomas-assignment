@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # Index
 # MAGIC
-# MAGIC Runs after the documents pipeline: creates the Delta Sync vector index on
+# MAGIC Runs after the ingest pipeline: creates the Delta Sync vector index on
 # MAGIC `chunks` on the first run, syncs it on every later run. The index is created
 # MAGIC here rather than in the bundle because it cannot exist before its source
 # MAGIC table does, and the pipeline creates that table on its first run.

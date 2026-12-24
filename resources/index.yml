@@ -8,13 +8,13 @@ resources:
     refresh:
       name: ${bundle.name}-refresh
       tasks:
-        - task_key: documents
+        - task_key: ingest
           pipeline_task:
-            pipeline_id: ${resources.pipelines.documents.id}
+            pipeline_id: ${resources.pipelines.ingest.id}
 
         - task_key: index
           depends_on:
-            - task_key: documents
+            - task_key: ingest
           notebook_task:
             notebook_path: ../src/index.py
             base_parameters:
