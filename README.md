@@ -1,79 +1,86 @@
-# AI Engineer Technical Assignment (Open-Ended)
+# MLflow docs gap finder
 
-Build a practical prototype that uses GitHub data to produce useful engineering insights.
+MLflow has a large manual and many open issues on GitHub. To find out whether the docs cause a problem, a person must read every issue. This project does that first reading.
 
-This assignment is intentionally open-ended. We care most about how you scope, prioritize, and explain trade-offs.
+It is for the people who maintain the MLflow docs, and answers two questions:
 
-## Time Box
+1. Which docs pages should I fix first?
+2. Which issues can I close with a link to the docs?
 
-- Duration: 2 hours
-- Commit cadence: every 10-15 minutes with short, descriptive messages
+## How it works
 
-## Task
+```mermaid
+flowchart TD
+    subgraph SRC[GitHub: mlflow/mlflow]
+        D[Docs pages]
+        I[Open issues]
+    end
 
-Design and implement a small end-to-end solution on top of GitHub data.
+    subgraph DBX[Databricks]
+        P[pages table]
+        K[chunks table]
+        X[Search index]
+        T[issues table]
+        C[Compare each issue with the docs]
+        V[Evidence check in code]
+        G[issue_gaps table]
+    end
 
-You can choose the data scope that best fits your approach, for example:
-- One repository
-- A set of repositories
-- A topic-based selection
-- A broader slice of public GitHub
+    subgraph OUT[What the user sees]
+        R[Gap report]
+        A[Chat agent in the terminal]
+    end
 
-Do not feel constrained to a single public repo or to an organization-level scope.
+    D -->|serverless pipeline| P
+    P -->|ai_prep_search| K
+    K -.-> X
+    I -.->|API with retries| T
+    X -.-> C
+    T -.-> C
+    C -.-> V
+    V -.-> G
+    G -.-> R
+    G -.-> A
+    X -.-> A
 
-You may build an agent, an assistant workflow, a retrieval + analysis pipeline, or another practical interface.
-Natural-language interaction is encouraged, but the exact UX is up to you.
+    classDef planned stroke-dasharray: 5 5
+    class X,T,C,V,G,R,A planned
+```
 
-You may use any stack. Databricks Free Edition is allowed.
+Solid boxes and lines work today. Dashed ones are planned.
 
-## Functional Expectations (Flexible)
+1. **Load:** a pipeline downloads the MLflow GenAI docs from GitHub and splits them into chunks for search. A second step loads the open issues.
+2. **Compare:** for each issue, find the most relevant docs pages and ask a model for a label, with an exact quote as evidence. Code then checks that the quote is really on the page.
+3. **Report:** list the pages with the most gaps, with links to the issues and the docs. A chat agent answers questions about the same results.
 
-At minimum, your submission should demonstrate:
+| Label | Meaning |
+|---|---|
+| `answered` | The docs already answer the issue |
+| `docs_gap` | The docs are wrong, or information is missing |
+| `not_docs` | The issue is about the code, not the docs |
+| `unsure` | The evidence is not good enough |
 
-- Real GitHub data ingestion (issues, PRs, comments, metadata, or another justified subset)
-- A usable way to explore or query insights (chat, CLI, notebook flow, dashboard, report generation, etc.)
-- Evidence-backed outputs (links, IDs, snippets, or query traces)
-- Basic resilience for API limits/failures
+A label is a signal, not proof: a person still reads the issue before changing the docs.
 
-Examples of what your solution can do:
+## Run it
 
-- Answer natural-language questions about issue/PR patterns
-- Generate a short triage or risk summary
-- Highlight bottlenecks, ownership gaps, stale work, or recurring themes
-- Compare activity across multiple repositories
+You need the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/install) and a workspace. Databricks Free Edition is enough.
 
-These are examples, not mandatory checkboxes.
+1. In `databricks.yml`, set `host` to your workspace and `catalog` to a catalog that exists there.
+2. Log in, deploy, and load the docs:
 
-## README Must Include
+```bash
+databricks auth login --host <your-workspace-url> --profile docs-gap
+databricks bundle deploy --profile docs-gap
+databricks bundle run ingest --profile docs-gap
+```
 
-- Architecture diagram (simple Mermaid is enough)
-- Scope and tool choices, with short rationale
-- How data is retrieved and prepared
-- How users interact with the system
-- How you assess output quality (lightweight approach is fine)
-- Known limitations and next improvements
-- Exact run instructions
+The result is a `pages` table with 237 docs pages and a `chunks` table. To load a newer version of the docs, change `docs_commit` in `databricks.yml`, then deploy and run again.
 
-## Deliverables
+## Status
 
-1. All code and configuration
-1. README
-1. Sample outputs from your chosen workflow
-1. Claude/ copilot session logs
+The [issues](https://github.com/CauchyIO/thomas-assignment/issues) show the plan and the progress. Images in the docs are not loaded, only the text.
 
-## Evaluation Criteria
+## Credits
 
-1. Decision quality under time constraints
-1. End-to-end usefulness of the solution
-1. Grounded outputs (evidence-backed, low hallucination)
-1. Clarity of implementation and README
-1. Quality of trade-offs and improvement plan
-
-## Ground Rules
-
-- AI-assisted coding is allowed and expected
-- Local-only setup is fully acceptable
-- If incomplete, document what works, what is missing, and what you would do next
-
-Good luck. We care more about your reasoning and judgment than perfect polish.
-- Cauchy team
+Based on [native-db-rag](https://github.com/revodatanl/native-db-rag) (MIT license), my open-source project to chat with a Confluence wiki.
