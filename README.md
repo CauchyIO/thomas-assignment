@@ -49,7 +49,7 @@ flowchart TD
 
 Solid boxes and lines work today. Dashed ones are planned.
 
-1. **Load:** a pipeline downloads the MLflow GenAI docs from GitHub and splits them into chunks for search. It also loads the 100 newest open issues about bugs or docs.
+1. **Load:** a pipeline downloads the MLflow GenAI docs from GitHub and splits them into chunks for search. It also loads the 100 newest open issues about bugs or docs. If GitHub limits or fails the request for the issues, the pipeline waits as long as GitHub asks and tries again, up to five times.
 2. **Compare:** for each issue, find the most relevant docs pages and ask a model for a label, with an exact quote as evidence. Code then checks that the quote is really on the page.
 3. **Report:** list the pages with the most gaps, with links to the issues and the docs. A chat agent answers questions about the same results.
 
