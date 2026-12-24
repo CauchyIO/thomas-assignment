@@ -28,12 +28,12 @@ flowchart TD
 
     subgraph OUT[What the user sees]
         R[Gap report]
-        A[Chat agent in the terminal]
+        A[Chat agent in a Databricks App]
     end
 
     D -->|serverless pipeline| P
     P -->|ai_prep_search| K
-    K -.-> X
+    K --> X
     I -->|GitHub search API| T
     X -.-> C
     T -.-> C
@@ -41,10 +41,10 @@ flowchart TD
     V -.-> G
     G -.-> R
     G -.-> A
-    X -.-> A
+    X --> A
 
     classDef planned stroke-dasharray: 5 5
-    class X,C,V,G,R,A planned
+    class C,V,G,R planned
 ```
 
 Solid boxes and lines work today. Dashed ones are planned.
@@ -76,6 +76,30 @@ databricks bundle run ingest --profile docs-gap
 ```
 
 The result is a `pages` table with 237 docs pages, a `chunks` table, and an `issues` table with 100 issues. To load a newer version of the docs, change `docs_commit` in `databricks.yml`, then deploy and run again.
+
+## Chat with the docs
+
+The chat is a web page in a Databricks App. First build the search index. On the first run, this can take 30 minutes:
+
+```bash
+databricks bundle run refresh --profile docs-gap
+```
+
+The app has its own identity, a service principal. Let it use your catalog. `databricks apps get docs-gap` shows its `service_principal_client_id`:
+
+```sql
+GRANT USE CATALOG ON CATALOG <catalog> TO `<service-principal-client-id>`;
+```
+
+Then start the app. The command shows the link to the chat page:
+
+```bash
+databricks bundle run chat --profile docs-gap
+```
+
+At the first start, the app downloads the chat page from GitHub and npm, so the workspace must allow both. On Free Edition, an app stops after 24 hours. Run the command again to start it.
+
+Each answer ends with links to the docs pages. If the docs do not have the answer, the chat says so. The experiment in Databricks shows the searches behind each answer.
 
 ## Check the code
 
