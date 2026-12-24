@@ -1,0 +1,30 @@
+[project]
+name = "docs-gap"
+version = "0.1.0"
+description = "Find the gaps in the MLflow docs with the open GitHub issues, on Databricks."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "databricks-langchain>=0.20.0",
+    "databricks-sdk>=0.140.0",
+    "langchain>=1.4.0",
+    "mlflow>=3.16.0",
+]
+
+[project.scripts]
+start-app = "docs_gap.app:main"
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.13.4"  # emSign CA compromise, Oct 2026
+# Version limits for packages that come in through other dependencies.
+constraint-dependencies = [
+    "certifi>=2026.10.19",  # emSign CA compromise, Oct 2026
+    "pandas>=2.3.3,<3",  # pandas 3.1 breaks pyspark.pandas on DBR 18
+]
+
+[tool.uv.build-backend]
+module-name = "docs_gap"
