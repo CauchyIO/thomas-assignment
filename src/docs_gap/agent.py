@@ -14,6 +14,7 @@ from databricks.sdk import WorkspaceClient
 from databricks_langchain import ChatDatabricks
 from langchain.agents import create_agent
 from langchain.tools import tool
+from mlflow.entities import SpanType
 from mlflow.genai.agent_server import AgentServer, stream
 from mlflow.types.responses import (
     ResponsesAgentRequest,
@@ -35,6 +36,7 @@ w = WorkspaceClient()
 
 
 @tool
+@mlflow.trace(span_type=SpanType.RETRIEVER)  # The search scores in src/evaluate.py read these spans.
 def search_docs(query: str) -> list[dict]:
     """Search the MLflow docs for passages relevant to a query."""
     response = w.vector_search_indexes.query_index(

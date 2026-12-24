@@ -64,7 +64,7 @@ A label is a signal, not proof: a person still reads the issue before changing t
 
 ## Run it
 
-You need the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/install) and a workspace. Databricks Free Edition is enough.
+You need the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/install), [uv](https://docs.astral.sh/uv/), and a workspace. Databricks Free Edition is enough.
 
 1. In `databricks.yml`, set `host` to your workspace and `catalog` to a catalog that exists there.
 2. Log in, deploy, and load the docs:
@@ -112,6 +112,22 @@ uv run ruff format --check .
 uv run ty check
 uv run pydoclint src
 ```
+
+## Score the answers
+
+```bash
+databricks bundle run evaluate --profile docs-gap
+```
+
+The `evaluate` job asks the agent 10 questions and scores the results. Run it after the search index is ready. On the first run, a Databricks service writes the questions from a sample of the docs pages, and stores them in the `evaluation_questions` table. Later runs use the same questions, so you can compare two runs. The scores are in the experiment in Databricks:
+
+| Part | Scores |
+|---|---|
+| Search | `source_page_found`, `retrieval_relevance`, `retrieval_sufficiency` |
+| Evidence | `retrieval_groundedness`, `cites_sources` |
+| Answer | `relevance_to_query`, `correctness` |
+
+Code calculates `source_page_found`. A model, `judge_model` in `databricks.yml`, gives all the other scores. **No person tested this judge model**, so read some of its verdicts before you trust the numbers. The questions are also not from real users, and with only 10 of them, a small difference between two runs means nothing.
 
 ## Status
 

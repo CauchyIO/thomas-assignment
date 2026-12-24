@@ -66,6 +66,11 @@ convention = "google"
 include = ["src/ingest_*.py"]
 rules = { missing-module-member = "ignore" }
 
+# Only the evaluate job installs databricks-agents (resources/evaluate.yml).
+[[tool.ty.overrides]]
+include = ["src/evaluate.py"]
+rules = { import-not-found = "ignore" }
+
 [tool.pydoclint]
 style = "google"
 # The types are in the signature, so the docstring does not repeat them.
