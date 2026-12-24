@@ -57,7 +57,6 @@ select = [
 [tool.ruff.lint.per-file-ignores]
 "__builtins__.pyi" = ["F403"]  # It passes on every name that Databricks defines.
 "src/*.py" = ["D100"]          # A notebook starts with a Markdown cell, not a docstring.
-"tests/*" = ["D"]              # The name of a test says what it checks.
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -74,6 +73,3 @@ arg-type-hints-in-docstring = false
 check-return-types = false
 check-yield-types = false
 skip-checking-short-docstrings = true  # A one-line docstring needs no argument section.
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
