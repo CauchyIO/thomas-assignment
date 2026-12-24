@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    # Run by hand, after the search index is ready (see README).
+    evaluate:
+      name: ${bundle.name}-evaluate
+      tasks:
+        - task_key: evaluate
+          environment_key: evaluation
+          notebook_task:
+            notebook_path: ../src/evaluate.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${resources.schemas.rag.name}
+              experiment_id: ${resources.experiments.traces.id}
+              judge_model: ${var.judge_model}
+              num_questions: "10"
+      environments:
+        - environment_key: evaluation
+          spec:
+            environment_version: "4"
+            dependencies:
+              # The wheel of this project (artifacts in databricks.yml) brings the agent. A wheel does not
+              # carry uv's constraint-dependencies, so the limits from pyproject.toml are repeated here.
+              - ../dist/*.whl
+              - certifi>=2026.10.19
+              - pandas>=2.3.3,<3
+              # Writes the questions and stores them as an evaluation dataset.
+              - databricks-agents>=1.13.0

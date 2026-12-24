@@ -89,6 +89,22 @@ uv run ty check
 uv run pydoclint src
 ```
 
+## Score the answers
+
+```bash
+databricks bundle run evaluate --profile docs-gap
+```
+
+The `evaluate` job asks the agent 10 questions and scores the results. Run it after the search index is ready. On the first run, a Databricks service writes the questions from a sample of the docs pages, and stores them in the `evaluation_questions` table. Later runs use the same questions, so you can compare two runs. The scores are in the experiment in Databricks:
+
+| Part | Scores |
+|---|---|
+| Search | `source_page_found`, `retrieval_relevance`, `retrieval_sufficiency` |
+| Evidence | `retrieval_groundedness`, `cites_sources` |
+| Answer | `relevance_to_query`, `correctness` |
+
+Code calculates `source_page_found`. A model, `judge_model` in `databricks.yml`, gives all the other scores. **No person tested this judge model**, so read some of its verdicts before you trust the numbers. The questions are also not from real users, and with only 10 of them, a small difference between two runs means nothing.
+
 ## Status
 
 The [issues](https://github.com/CauchyIO/thomas-assignment/issues) show the plan and the progress. Images in the docs are not loaded, only the text.
