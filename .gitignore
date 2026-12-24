@@ -3,6 +3,9 @@ __pycache__/
 *.py[oc]
 .venv/
 
+# Chat UI template, cloned at the first start of the app (different license)
+app-templates/
+
 # Databricks bundle state and local secrets
 .databricks/
 .env
