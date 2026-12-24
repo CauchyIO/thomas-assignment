@@ -21,5 +21,7 @@ resources:
       libraries:
         - notebook:
             path: ../src/ingest_docs.py
+        - notebook:
+            path: ../src/ingest_issues.py
       configuration:
         docs_commit: ${var.docs_commit}
