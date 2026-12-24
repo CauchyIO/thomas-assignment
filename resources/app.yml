@@ -13,7 +13,7 @@ resources:
         - level: CAN_USE
           group_name: account users
       config:
-        command: ["uv", "run", "start-app"]
+        command: ["uv", "run", "--no-dev", "start-app"]
         env:
           - name: MLFLOW_TRACKING_URI
             value: databricks
