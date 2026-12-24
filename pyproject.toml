@@ -73,3 +73,6 @@ arg-type-hints-in-docstring = false
 check-return-types = false
 check-yield-types = false
 skip-checking-short-docstrings = true  # A one-line docstring needs no argument section.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
