@@ -1,17 +1,32 @@
-"""An agent with one tool, `search_docs`, that answers questions from the MLflow docs."""
+"""A LangGraph agent with one tool, `search_docs`, served by MLflow's agent server.
+
+MLflow's agent server speaks the OpenAI Responses API the chat UI expects, and proxies
+the UI's pages. The UI streams, so only a stream handler is registered. The model
+(a Unity Gateway model service) and the index come from environment variables set in
+resources/app.yml.
+"""
 
 import os
+from collections.abc import AsyncGenerator
 
 import mlflow
 from databricks.sdk import WorkspaceClient
 from databricks_langchain import ChatDatabricks
 from langchain.agents import create_agent
 from langchain.tools import tool
+from mlflow.genai.agent_server import AgentServer, stream
+from mlflow.types.responses import (
+    ResponsesAgentRequest,
+    ResponsesAgentStreamEvent,
+    output_to_responses_items_stream,
+    to_chat_completions_input,
+)
 
 mlflow.langchain.autolog()
 
 SYSTEM_PROMPT = """You answer questions about MLflow from its docs.
-Always call search_docs before answering, even if you expect no results. If the results look thin, search again with a reformulated query.
+Always call search_docs before answering, even if you expect no results.
+If the results look thin, search again with a reformulated query.
 Answer only from the results. End with "Sources:" and the full link of each page you used, copied from the results.
 Do not use citation markers such as 【0†L1-L5】.
 If the results do not contain the answer, reply only: The docs do not contain this."""
@@ -34,7 +49,20 @@ def search_docs(query: str) -> list[dict]:
 
 
 agent = create_agent(
-    model=ChatDatabricks(model="system.ai.gpt-oss-120b", use_ai_gateway=True),
+    model=ChatDatabricks(model=os.environ["LLM_MODEL"], use_ai_gateway=True),
     tools=[search_docs],
     system_prompt=SYSTEM_PROMPT,
 )
+
+
+@stream()
+async def stream_handler(request: ResponsesAgentRequest) -> AsyncGenerator[ResponsesAgentStreamEvent, None]:
+    """Emit each step's completed items: the tool call, its results, and the answer."""
+    messages = to_chat_completions_input([item.model_dump() for item in request.input])
+    async for step in agent.astream({"messages": messages}, stream_mode="updates"):
+        for node in step.values():
+            for event in output_to_responses_items_stream(node["messages"]):
+                yield event
+
+
+server = AgentServer("ResponsesAgent", enable_chat_proxy=True)

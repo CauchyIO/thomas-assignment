@@ -28,7 +28,7 @@ flowchart TD
 
     subgraph OUT[What the user sees]
         R[Gap report]
-        A[Chat agent in the terminal]
+        A[Chat agent in a Databricks App]
     end
 
     D -->|serverless pipeline| P
@@ -79,26 +79,25 @@ The result is a `pages` table with 237 docs pages, a `chunks` table, and an `iss
 
 ## Chat with the docs
 
-You need [uv](https://docs.astral.sh/uv/). First build the search index. On the first run, this can take 30 minutes:
+The chat is a web page in a Databricks App. First build the search index. On the first run, this can take 30 minutes:
 
 ```bash
 databricks bundle run refresh --profile docs-gap
 ```
 
-Then make a file with the name `.env`. `databricks bundle summary` shows the schema name and the experiment ID:
+The app has its own identity, a service principal. Let it use your catalog. `databricks apps get docs-gap` shows its `service_principal_client_id`:
 
-```bash
-DATABRICKS_CONFIG_PROFILE=docs-gap
-VECTOR_SEARCH_INDEX=<catalog>.<schema>.chunks_index
-MLFLOW_TRACKING_URI=databricks
-MLFLOW_EXPERIMENT_ID=<experiment-id>
+```sql
+GRANT USE CATALOG ON CATALOG <catalog> TO `<service-principal-client-id>`;
 ```
 
-Start the chat, and enter an empty line to stop:
+Then start the app. The command shows the link to the chat page:
 
 ```bash
-uv run --env-file .env chat
+databricks bundle run chat --profile docs-gap
 ```
+
+At the first start, the app downloads the chat page from GitHub and npm, so the workspace must allow both. On Free Edition, an app stops after 24 hours. Run the command again to start it.
 
 Each answer ends with links to the docs pages. If the docs do not have the answer, the chat says so. The experiment in Databricks shows the searches behind each answer.
 
