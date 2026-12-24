@@ -1,0 +1,29 @@
+resources:
+  schemas:
+    rag:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: Source tables and everything derived from them.
+      # The app reads the index as its own service principal. SELECT on the schema
+      # covers the index; USE CATALOG only the catalog's owner can grant.
+      grants:
+        - principal: ${resources.apps.chat.service_principal_client_id}
+          privileges: [USE_SCHEMA, SELECT]
+
+  pipelines:
+    ingest:
+      name: ${bundle.name}-ingest
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.rag.name}
+      serverless: true
+      # PREVIEW runs Databricks Runtime 18, which ai_prep_search needs.
+      channel: PREVIEW
+      # The notebooks import the docs_gap package from this folder.
+      root_path: ../src
+      libraries:
+        - notebook:
+            path: ../src/ingest_docs.py
+        - notebook:
+            path: ../src/ingest_issues.py
+      configuration:
+        docs_commit: ${var.docs_commit}
